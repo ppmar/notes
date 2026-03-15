@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAPD — Notes Oral</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #6c9fff;
+    --accent2: #a78bfa;
+    --green: #4ade80;
+    --orange: #fb923c;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --code-bg: #13151d;
+    --highlight: rgba(108, 159, 255, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* ─── STICKY NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15, 17, 23, 0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  nav .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600; font-size: 14px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  #search {
+    flex: 1; max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--text-dim); }
+
+  nav .toc-links {
+    display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto;
+  }
+  nav .toc-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  nav .toc-links a:hover { color: var(--text); background: var(--surface2); }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 90px 24px 60px;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    margin-bottom: 40px;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: opacity 0.2s;
+  }
+  section.hidden { display: none; }
+
+  h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .tag-model { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+  .tag-poo { background: rgba(167, 139, 250, 0.15); color: var(--accent2); }
+  .tag-gl { background: rgba(251, 191, 36, 0.15); color: var(--yellow); }
+  .tag-code { background: rgba(108, 159, 255, 0.15); color: var(--accent); }
+  .tag-piege { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 18px 0 8px;
+  }
+
+  p { margin-bottom: 10px; }
+
+  strong { color: var(--text); font-weight: 600; }
+
+  /* ─── CODE ─── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    margin: 10px 0 14px;
+    color: #c4c8d4;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  /* ─── TABLES ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px;
+    font-size: 13.5px;
+  }
+  th {
+    background: var(--surface2);
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    color: var(--text);
+    border-bottom: 2px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* ─── CALLOUTS ─── */
+  .callout {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .callout-warn {
+    background: rgba(251, 191, 36, 0.08);
+    border-left: 3px solid var(--yellow);
+    color: var(--yellow);
+  }
+  .callout-danger {
+    background: rgba(248, 113, 113, 0.08);
+    border-left: 3px solid var(--red);
+    color: var(--red);
+  }
+  .callout-info {
+    background: rgba(108, 159, 255, 0.08);
+    border-left: 3px solid var(--accent);
+    color: var(--accent);
+  }
+  .callout-ok {
+    background: rgba(74, 222, 128, 0.08);
+    border-left: 3px solid var(--green);
+    color: var(--green);
+  }
+
+  /* ─── Q&A ─── */
+  .qa {
+    margin: 14px 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+  .qa-q {
+    font-weight: 600;
+    color: var(--orange);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .qa-q::before { content: "Q : "; }
+  .qa-a { font-size: 14px; color: var(--text); }
+  .qa-a::before { content: "→ "; color: var(--text-dim); }
+
+  /* ─── LISTS ─── */
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 5px; font-size: 14px; }
+
+  /* ─── DIAGRAM (SVG) ─── */
+  .diagram-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 14px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .diagram-wrap svg { max-width: 100%; }
+
+  /* ─── SEARCH HIGHLIGHT ─── */
+  mark {
+    background: rgba(251, 191, 36, 0.3);
+    color: var(--text);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+
+  /* ─── PRINT ─── */
+  @media print {
+    nav { display: none; }
+    main { padding-top: 0; }
+    section { break-inside: avoid; border: 1px solid #ccc; }
+    body { background: #fff; color: #111; font-size: 12px; }
+    pre { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">MAPD ORAL</span>
+  <input type="text" id="search" placeholder="Recherche rapide… (Ctrl+K)" autocomplete="off">
+  <div class="toc-links">
+    <a href="#modele">Modèle</a>
+    <a href="#archi">Architecture</a>
+    <a href="#arcs">Arcs</a>
+    <a href="#poo">POO</a>
+    <a href="#classes">Classes</a>
+    <a href="#tir">Tir</a>
+    <a href="#gl">GL</a>
+    <a href="#tests">Tests</a>
+    <a href="#faiblesses">Faiblesses</a>
+    <a href="#jury">Jury Q&A</a>
+  </div>
+</nav>
+
+<main>
+
+<h1>Réseaux de Petri — Notes Oral</h1>
+<p class="subtitle">MAPD · Projet Fil Rouge · Réseaux de Petri · Notes de révision</p>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="modele">
+<h2><span class="tag tag-model">Modèle</span> Réseau de Petri — Définition</h2>
+
+<p>Un réseau de Petri est un formalisme mathématique pour modéliser des <strong>systèmes concurrents/distribués</strong>. C'est un <strong>graphe biparti orienté</strong> composé de :</p>
+
+<table>
+<tr><th>Composant</th><th>Rôle</th><th>Représentation</th></tr>
+<tr><td><strong>Places</strong></td><td>États, conditions, ressources. Contiennent des <strong>jetons</strong> (tokens).</td><td>Cercles ○</td></tr>
+<tr><td><strong>Transitions</strong></td><td>Événements, actions. Tirables si préconditions satisfaites.</td><td>Barres ▮</td></tr>
+<tr><td><strong>Arcs</strong></td><td>Relient places↔transitions (jamais P→P ou T→T). Ont un <strong>poids</strong>.</td><td>Flèches →</td></tr>
+<tr><td><strong>Marquage</strong></td><td>Distribution des jetons dans toutes les places = <strong>état du système</strong>.</td><td>Points ●</td></tr>
+</table>
+
+<div class="callout callout-info">
+  <strong>Graphe biparti</strong> : les arcs ne connectent que des sommets de types différents. Garanti dans le code par l'assertion <code>in.getClass() != out.getClass()</code> dans <code>Edge</code>.
+</div>
+
+<h3>Sémantique du tir</h3>
+<p>Une transition T est <strong>tirable</strong> ssi chaque arc entrant (place → T) a sa condition satisfaite. Le tir :</p>
+<ol>
+  <li>Retire des jetons des places amont (via <code>modInput()</code> de chaque arc entrant)</li>
+  <li>Ajoute des jetons aux places aval (via <code>modOutput()</code> de chaque arc sortant)</li>
+</ol>
+<p>C'est <strong>atomique</strong> — les deux phases sont indivisibles.</p>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="archi">
+<h2><span class="tag tag-poo">Architecture</span> Hiérarchie de classes</h2>
+
+<div class="diagram-wrap">
+<svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+  <!-- INetwork -->
+  <rect x="280" y="5" width="160" height="36" rx="6" fill="none" stroke="#6c9fff" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="360" y="28" text-anchor="middle" fill="#6c9fff" font-size="13" font-style="italic">&lt;&lt;INetwork&gt;&gt;</text>
+
+  <!-- Network -->
+  <rect x="280" y="70" width="160" height="36" rx="6" fill="#1e222d" stroke="#6c9fff" stroke-width="1.5"/>
+  <text x="360" y="93" text-anchor="middle" fill="#e2e4ea" font-size="13" font-weight="600">Network</text>
+  <line x1="360" y1="41" x2="360" y2="70" stroke="#6c9fff" stroke-width="1" stroke-dasharray="5,3"/>
+  <polygon points="355,72 360,65 365,72" fill="none" stroke="#6c9fff" stroke-width="1"/>
+
+  <!-- Vertex -->
+  <rect x="280" y="150" width="160" height="36" rx="6" fill="#1e222d" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="360" y="173" text-anchor="middle" fill="#e2e4ea" font-size="13" font-weight="600">Vertex</text>
+  <text x="360" y="200" text-anchor="middle" fill="#8b90a0" font-size="10">- connexions: ArrayList&lt;Edge&gt;</text>
+
+  <!-- Place -->
+  <rect x="100" y="250" width="180" height="56" rx="6" fill="#1e222d" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="190" y="273" text-anchor="middle" fill="#e2e4ea" font-size="13" font-weight="600">Place</text>
+  <text x="190" y="293" text-anchor="middle" fill="#8b90a0" font-size="10">- tokens: int, is_empty: bool</text>
+  <line x1="280" y1="186" x2="190" y2="250" stroke="#a78bfa" stroke-width="1"/>
+  <polygon points="232,218 227,225 237,225" fill="none" stroke="#a78bfa" stroke-width="1"/>
+
+  <!-- Transition -->
+  <rect x="440" y="250" width="180" height="56" rx="6" fill="#1e222d" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="530" y="273" text-anchor="middle" fill="#e2e4ea" font-size="13" font-weight="600">Transition</text>
+  <text x="530" y="293" text-anchor="middle" fill="#8b90a0" font-size="10">- is_fireable: bool</text>
+  <line x1="440" y1="186" x2="530" y2="250" stroke="#a78bfa" stroke-width="1"/>
+  <polygon points="488,218 483,225 493,225" fill="none" stroke="#a78bfa" stroke-width="1"/>
+
+  <!-- Edge -->
+  <rect x="10" y="70" width="170" height="56" rx="6" fill="#1e222d" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="95" y="93" text-anchor="middle" fill="#e2e4ea" font-size="13" font-weight="600">Edge</text>
+  <text x="95" y="113" text-anchor="middle" fill="#8b90a0" font-size="10">- weight, input, output</text>
+
+  <!-- Edge_0 -->
+  <rect x="10" y="170" width="110" height="32" rx="6" fill="#1e222d" stroke="#f87171" stroke-width="1.5"/>
+  <text x="65" y="191" text-anchor="middle" fill="#e2e4ea" font-size="12">Edge_0</text>
+  <line x1="65" y1="126" x2="65" y2="170" stroke="#fbbf24" stroke-width="1"/>
+  <polygon points="60,168 65,161 70,168" fill="none" stroke="#fbbf24" stroke-width="1"/>
+
+  <!-- Edge_drainer -->
+  <rect x="130" y="170" width="130" height="32" rx="6" fill="#1e222d" stroke="#f87171" stroke-width="1.5"/>
+  <text x="195" y="191" text-anchor="middle" fill="#e2e4ea" font-size="12">Edge_drainer</text>
+  <line x1="140" y1="126" x2="195" y2="170" stroke="#fbbf24" stroke-width="1"/>
+  <polygon points="170,150 165,157 175,157" fill="none" stroke="#fbbf24" stroke-width="1"/>
+
+  <!-- légende -->
+  <text x="600" y="93" fill="#8b90a0" font-size="10">△ héritage</text>
+  <text x="600" y="108" fill="#8b90a0" font-size="10">△⋯ implémentation</text>
+</svg>
+</div>
+
+<p><code>Network</code> implémente <code>INetwork</code> (interface) et contient des listes de <code>Place</code>, <code>Transition</code>, et <code>Edge</code>. <code>Vertex</code> est la superclasse commune de <code>Place</code> et <code>Transition</code>. <code>Edge_0</code> et <code>Edge_drainer</code> héritent de <code>Edge</code>.</p>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="arcs">
+<h2><span class="tag tag-model">Arcs</span> Types d'arcs — Comparaison</h2>
+
+<table>
+<tr>
+  <th>Type</th>
+  <th>isFireable()</th>
+  <th>modInput()</th>
+  <th>modOutput()</th>
+  <th>Cas d'usage</th>
+</tr>
+<tr>
+  <td><strong>Edge</strong> (normal)</td>
+  <td><code>tokens ≥ weight</code></td>
+  <td><code>rmTokens(weight)</code></td>
+  <td><code>addTokens(weight)</code></td>
+  <td>Consommation/production standard</td>
+</tr>
+<tr>
+  <td><strong>Edge_0</strong> (zéro)</td>
+  <td><code>place.isEmpty()</code></td>
+  <td>ne fait rien</td>
+  <td>ne fait rien</td>
+  <td>Test d'absence : "si buffer vide alors…"</td>
+</tr>
+<tr>
+  <td><strong>Edge_drainer</strong> (videur)</td>
+  <td><code>tokens &gt; 1</code></td>
+  <td><code>place.empty()</code> (vide tout)</td>
+  <td>ne fait rien</td>
+  <td>Consommation totale d'une ressource</td>
+</tr>
+</table>
+
+<div class="callout callout-warn">
+  <strong>Point discutable :</strong> <code>Edge_drainer.isFireable()</code> exige <code>tok &gt; 1</code> (≥2 jetons). Choix de modélisation : "vider" n'a de sens que s'il y a plus d'un jeton. Le jury pourrait contester — justifie ce choix ou admets que <code>&gt; 0</code> serait aussi défendable.
+</div>
+
+<h3>Détails Edge_0</h3>
+<p>Le constructeur appelle <code>super(0, in, out)</code> avec poids 0. Il prend un <code>Place</code> en entrée et un <code>Transition</code> en sortie — typage plus fort que <code>Edge</code>. Les 3 méthodes sont <code>@Override</code>.</p>
+
+<h3>Détails Edge_drainer</h3>
+<p>Même constructeur que Edge_0. <code>modInput()</code> appelle <code>this.input.empty()</code> qui met tokens à 0. <code>modOutput()</code> est un no-op.</p>
+
+<h3>Contraintes sur les arcs dans Network</h3>
+<ul>
+  <li><strong>Arc doublé normal :</strong> si un arc normal existe déjà entre A→B, le nouveau poids est <strong>additionné</strong> (via <code>changeEdge</code> avec w + existant)</li>
+  <li><strong>Arc spécial + existant :</strong> <code>addEdge_0</code> et <code>addEdgeDrainer</code> vérifient <code>alreadyHasEdgeTo</code> — interdit s'il y a déjà un arc</li>
+  <li><strong>Arc normal + spécial existant :</strong> <code>addEdge</code> vérifie <code>alreadyHasEdgeSpecTo</code> — interdit s'il y a un arc zéro ou videur</li>
+</ul>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="poo">
+<h2><span class="tag tag-poo">POO</span> Concepts de programmation objet</h2>
+
+<h3>Héritage</h3>
+<p><code>Vertex</code> → <code>Place</code>, <code>Transition</code> : factorise la liste de connexions (<code>ArrayList&lt;Edge&gt;</code>).<br>
+<code>Edge</code> → <code>Edge_0</code>, <code>Edge_drainer</code> : les sous-classes redéfinissent le comportement.</p>
+
+<h3>Polymorphisme (le plus important)</h3>
+<p>Quand <code>Transition.fire()</code> appelle <code>edge.modInput()</code>, la <strong>résolution dynamique</strong> exécute la bonne version selon le type réel (normal, zéro, videur). Le code de <code>Transition</code> ne connaît pas les sous-types — il manipule des références <code>Edge</code>.</p>
+
+<pre>// Dans Transition.fire() — polymorphisme en action
+for (Edge edge : connexions) {
+    if (edge.isOutput(this)) {
+        edge.modInput();   // → Edge.modInput() ou Edge_0.modInput() ou Edge_drainer.modInput()
+    } else {
+        edge.modOutput();  // idem
+    }
+}</pre>
+
+<div class="callout callout-ok">
+  <strong>Principe Ouvert/Fermé :</strong> pour ajouter un nouveau type d'arc (ex: arc inhibiteur avec seuil), il suffit de créer une sous-classe de Edge et override les 3 méthodes. <strong>Rien à modifier</strong> dans Transition ni Network.
+</div>
+
+<h3>Encapsulation</h3>
+<p>Tous les attributs sont <code>private</code> : <code>tokens</code>, <code>weight</code>, <code>connexions</code>, <code>is_fireable</code>… Accès via getters. Les modifications passent par des méthodes contrôlées (<code>addTokens</code>, <code>rmTokens</code>).</p>
+
+<h3>Interface</h3>
+<p><code>INetwork</code> définit le contrat public du réseau : <code>addPlace</code>, <code>rmPlace</code>, <code>addEdge</code>, <code>fireTransitions</code>, etc. <code>Network</code> l'implémente. Permet de changer l'implémentation sans affecter le client.</p>
+
+<h3>Abstraction</h3>
+<p><code>Vertex</code> est une classe concrète (pas abstraite) car elle porte un état et du comportement utile. Alternative : en faire une classe abstraite si on voulait forcer les sous-classes à implémenter certaines méthodes.</p>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="classes">
+<h2><span class="tag tag-code">Code</span> Résumé de chaque classe</h2>
+
+<h3>Vertex.java</h3>
+<table>
+<tr><th>Attribut/Méthode</th><th>Rôle</th></tr>
+<tr><td><code>- connexions: ArrayList&lt;Edge&gt;</code></td><td>Liste de tous les arcs connectés à ce sommet</td></tr>
+<tr><td><code>addConnexion(Edge)</code></td><td>Ajoute un arc</td></tr>
+<tr><td><code>alreadyHasEdgeTo(Vertex)</code></td><td>Retourne l'arc existant vers V (tout type), ou null</td></tr>
+<tr><td><code>alreadyHasEdgeSpecTo(Vertex)</code></td><td>Retourne un arc spécial (Edge_0 ou Edge_drainer) vers V, ou null</td></tr>
+</table>
+
+<h3>Place.java</h3>
+<table>
+<tr><th>Attribut/Méthode</th><th>Rôle</th></tr>
+<tr><td><code>- tokens: int</code></td><td>Nombre de jetons</td></tr>
+<tr><td><code>- is_empty: boolean</code></td><td>Cache de l'état vide</td></tr>
+<tr><td><code>addTokens(int)</code></td><td>Ajoute des jetons, met à jour is_empty</td></tr>
+<tr><td><code>rmTokens(int)</code></td><td>Retire des jetons, assert suffisants</td></tr>
+<tr><td><code>empty()</code></td><td>Met tokens à 0 (pour Edge_drainer)</td></tr>
+<tr><td><code>isEmpty()</code></td><td>Retourne is_empty (pour Edge_0)</td></tr>
+</table>
+
+<h3>Transition.java</h3>
+<table>
+<tr><th>Attribut/Méthode</th><th>Rôle</th></tr>
+<tr><td><code>- is_fireable: boolean</code></td><td>Cache de l'état tirable</td></tr>
+<tr><td><code>isFireable()</code></td><td>Parcourt tous les arcs entrants, vérifie <code>edge.isFireable()</code> — polymorphisme</td></tr>
+<tr><td><code>fire()</code></td><td>Si tirable : <code>modInput()</code> sur arcs entrants, <code>modOutput()</code> sur arcs sortants</td></tr>
+</table>
+
+<div class="callout callout-info">
+  <strong>Comment distinguer entrant/sortant ?</strong> <code>edge.isOutput(this)</code> retourne true si la transition est la sortie de l'arc, donc l'arc est <strong>entrant</strong> (place → this). Sinon l'arc est sortant (this → place).
+</div>
+
+<h3>Edge.java</h3>
+<table>
+<tr><th>Attribut/Méthode</th><th>Rôle</th></tr>
+<tr><td><code>- weight: Integer</code></td><td>Poids de l'arc</td></tr>
+<tr><td><code>- input, output: Vertex</code></td><td>Sommets connectés</td></tr>
+<tr><td><code>isFireable()</code></td><td>Si input est Place : tokens ≥ weight. Sinon true.</td></tr>
+<tr><td><code>modInput()</code></td><td>Si input est Place : rmTokens(weight)</td></tr>
+<tr><td><code>modOutput()</code></td><td>Si output est Place : addTokens(weight)</td></tr>
+<tr><td><code>selfDestruct()</code></td><td>Se retire des listes de connexions de input et output</td></tr>
+</table>
+
+<h3>Network.java</h3>
+<table>
+<tr><th>Méthode</th><th>Rôle</th></tr>
+<tr><td><code>addEdge(A, B, w)</code></td><td>Crée arc normal. Si doublon : additionne poids. Si arc spécial existe : refuse.</td></tr>
+<tr><td><code>addEdge_0(A, B)</code></td><td>Crée arc zéro (Place→Transition uniquement). Refuse si arc existe.</td></tr>
+<tr><td><code>addEdgeDrainer(A, B)</code></td><td>Crée arc videur (Place→Transition uniquement). Refuse si arc existe.</td></tr>
+<tr><td><code>rmPlace(p)</code></td><td>Supprime tous les arcs connectés, puis la place.</td></tr>
+<tr><td><code>rmTransition(T)</code></td><td>Idem pour transitions.</td></tr>
+<tr><td><code>updateTransitionFireable()</code></td><td>Recalcule la liste des transitions tirables.</td></tr>
+<tr><td><code>fireTransitions(T)</code></td><td>Tire T si elle est dans transitions_fireable.</td></tr>
+</table>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="tir">
+<h2><span class="tag tag-model">Tir</span> Séquence complète du tir d'une transition</h2>
+
+<pre>1. Network.updateTransitionFireable()
+   └─ Pour chaque Transition T dans transitions :
+       └─ T.isFireable()
+           └─ Pour chaque Edge e dans connexions de T :
+               └─ Si e.isOutput(T) → c'est un arc entrant
+                   └─ e.isFireable()  ← POLYMORPHISME
+                       • Edge normal : place.tokens ≥ weight ?
+                       • Edge_0 : place.isEmpty() ?
+                       • Edge_drainer : place.tokens > 1 ?
+           └─ Si tous true → T ajoutée à transitions_fireable
+
+2. Network.fireTransitions(T)
+   └─ Si T dans transitions_fireable :
+       └─ T.fire()
+           └─ Pour chaque Edge e dans connexions :
+               └─ Si e.isOutput(T) → arc entrant → e.modInput()
+                   • Edge normal : place.rmTokens(weight)
+                   • Edge_0 : rien
+                   • Edge_drainer : place.empty()
+               └─ Sinon → arc sortant → e.modOutput()
+                   • Edge normal : place.addTokens(weight)
+                   • Edge_0 : rien
+                   • Edge_drainer : rien</pre>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="gl">
+<h2><span class="tag tag-gl">GL</span> Démarche de génie logiciel</h2>
+
+<h3>Gestion de version</h3>
+<p>Repository Git avec 36+ commits, collaboration Thomas + Omar. Intégration continue informelle — chaque fonctionnalité dans un commit identifiable.</p>
+
+<h3>Robustesse — Assertions & gestion d'erreurs</h3>
+<table>
+<tr><th>Vérification</th><th>Mécanisme</th><th>Où</th></tr>
+<tr><td>Poids non-négatif</td><td><code>assert w >= 0</code></td><td>Edge constructeur</td></tr>
+<tr><td>Types différents (biparti)</td><td><code>assert in.getClass() != out.getClass()</code></td><td>Edge constructeur</td></tr>
+<tr><td>Jetons suffisants pour retrait</td><td><code>assert this.tokens >= weight</code></td><td>Place.rmTokens()</td></tr>
+<tr><td>Arc déjà existant</td><td><code>System.err.println(...)</code></td><td>Network.addEdge*()</td></tr>
+<tr><td>Mauvais types de sommets</td><td><code>System.err.println(...)</code></td><td>Network.addEdge_0/Drainer</td></tr>
+<tr><td>Transition non tirable</td><td><code>System.err.println(...)</code></td><td>Transition.fire()</td></tr>
+</table>
+
+<h3>Interface INetwork</h3>
+<p>Contrat public séparé de l'implémentation. Permet de substituer <code>Network</code> par une autre implémentation sans impacter le code client. C'est le <strong>principe de substitution de Liskov</strong> et l'<strong>inversion de dépendance</strong>.</p>
+
+<h3>Javadoc</h3>
+<p>Toutes les classes ont des Javadoc détaillées décrivant les responsabilités, les champs, et les méthodes.</p>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="tests">
+<h2><span class="tag tag-gl">Tests</span> Plan de tests</h2>
+
+<p>26 classes de test organisées en 3 suites, agrégées par <code>RunAllTests.java</code>.</p>
+
+<table>
+<tr><th>Catégorie</th><th>Tests</th><th>Ce qu'ils vérifient</th></tr>
+<tr><td>Jetons</td><td>CAJ0–CAJ3</td><td>Ajout négatif, nominal, retrait excessif, nominal</td></tr>
+<tr><td>Arcs simples</td><td>CA0–CA3</td><td>Poids positif, négatif/nul, sommet null, même type</td></tr>
+<tr><td>Arcs spéciaux</td><td>CAE0–CAE1, CAV0–CAV1</td><td>Arc zéro nominal + entre places, videur nominal + entre transitions</td></tr>
+<tr><td>Arcs doublés</td><td>CAD0–CAD1</td><td>Doublage normal (cumul poids), arc zéro sur existant</td></tr>
+<tr><td>Combinaison</td><td>UT0–UT1</td><td>Doublé insuffisant, normal + zéro (contradiction)</td></tr>
+<tr><td>Transitions simples</td><td>RD0–RD3</td><td>Entrant+sortant, transformation, sortant seul, insuffisant</td></tr>
+<tr><td>Transitions multiples</td><td>RM0–RM1</td><td>Plusieurs entrées nominal, plusieurs entrées insuffisantes</td></tr>
+</table>
+
+<div class="callout callout-info">
+  Conventions de nommage : <strong>CA</strong> = Création Arc, <strong>CAJ</strong> = Création Arc Jetons, <strong>CAE</strong> = Création Arc (Edge_0), <strong>CAV</strong> = Création Arc Videur, <strong>CAD</strong> = Création Arc Doublé, <strong>UT</strong> = Update Transition, <strong>RD</strong> = Réseau Dynamique, <strong>RM</strong> = Réseau Multiple.
+</div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="faiblesses">
+<h2><span class="tag tag-piege">Faiblesses</span> Points faibles à connaître</h2>
+
+<p>Si le jury te demande d'autocritiquer ton code, voici les points honnêtes :</p>
+
+<table>
+<tr><th>Faiblesse</th><th>Explication</th><th>Solution idéale</th></tr>
+<tr>
+  <td><code>assert</code> vs exceptions</td>
+  <td>Les <code>assert</code> sont désactivables avec <code>-da</code>. Pas de protection en production.</td>
+  <td>Utiliser <code>IllegalArgumentException</code> ou <code>IllegalStateException</code></td>
+</tr>
+<tr>
+  <td><code>System.err</code> silencieux</td>
+  <td>Les erreurs dans Network (arc existant, mauvais types) ne lèvent pas d'exception — elles s'affichent et continuent.</td>
+  <td>Lever une exception ou retourner un booléen de succès</td>
+</tr>
+<tr>
+  <td><code>instanceof</code> dans Edge</td>
+  <td><code>modInput()</code> et <code>modOutput()</code> de Edge normal utilisent <code>instanceof Place</code>. C'est le pattern qu'on critique dans l'exercice 1 du partiel 2022.</td>
+  <td>Utiliser le double dispatch ou le pattern Visitor</td>
+</tr>
+<tr>
+  <td><code>alreadyHasEdgeSpecTo</code> dans Vertex</td>
+  <td>Utilise <code>instanceof Edge_0 || Edge_drainer</code> — Vertex connaît les sous-types de Edge.</td>
+  <td>Ajouter un <code>isSpecial()</code> dans Edge, overridé dans les sous-classes</td>
+</tr>
+<tr>
+  <td>Pas de framework de test</td>
+  <td>Tests manuels avec <code>System.out.println</code>, pas JUnit.</td>
+  <td>Utiliser JUnit avec <code>@Test</code>, <code>assertEquals</code>, <code>assertThrows</code></td>
+</tr>
+<tr>
+  <td><code>selfDestruct()</code> modifie pendant itération</td>
+  <td>Parcourt la liste avec index et <code>remove(i)</code> — peut sauter des éléments.</td>
+  <td>Utiliser un itérateur avec <code>iterator.remove()</code> ou copier la liste</td>
+</tr>
+<tr>
+  <td>Attributs <code>places</code>, <code>transitions</code> accédés directement dans main()</td>
+  <td>Dans <code>Network.main()</code>, on fait <code>net.places.get(0)</code> — viole l'encapsulation.</td>
+  <td>Ajouter des getters ou retourner les objets depuis <code>addPlace()</code></td>
+</tr>
+</table>
+
+<div class="callout callout-danger">
+  <strong>Stratégie orale :</strong> si on te signale un problème, ne le nie pas. Admets-le, explique que tu en as conscience, et propose la solution. Ça montre de la maturité.
+</div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<section id="jury">
+<h2><span class="tag tag-piege">Jury</span> Questions anticipées & réponses</h2>
+
+<div class="qa">
+  <div class="qa-q">Pourquoi Vertex et pas une interface ?</div>
+  <div class="qa-a">Vertex porte un <strong>état</strong> (<code>connexions</code>) et du comportement commun (<code>addConnexion</code>, <code>alreadyHasEdgeTo</code>). Une interface ne peut pas contenir d'état. On pourrait en faire une classe abstraite, mais elle est instanciable par design.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Où est le polymorphisme dans votre code ?</div>
+  <div class="qa-a">Dans <code>Transition.fire()</code> et <code>Transition.isFireable()</code>. Ces méthodes appellent <code>edge.isFireable()</code>, <code>edge.modInput()</code>, <code>edge.modOutput()</code> sur des références de type <code>Edge</code>. La résolution dynamique (late binding) choisit la bonne implémentation selon le type réel : Edge, Edge_0, ou Edge_drainer. On n'a aucun <code>instanceof</code> dans Transition.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Comment ajouteriez-vous un nouvel arc (ex: arc inhibiteur avec seuil) ?</div>
+  <div class="qa-a">Créer une classe <code>Edge_inhibitor extends Edge</code>, override <code>isFireable()</code> (tirable si tokens &lt; seuil), <code>modInput()</code> (no-op), <code>modOutput()</code> (no-op). Puis ajouter <code>addEdge_inhibitor()</code> dans Network. <strong>Aucune modification</strong> de Transition, Edge, Place — c'est le principe Ouvert/Fermé.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Pourquoi Edge_drainer.isFireable() exige > 1 et pas > 0 ?</div>
+  <div class="qa-a">Choix de modélisation : "vider" n'a de sens que s'il y a au moins 2 jetons (sinon c'est juste retirer 1 jeton = arc normal de poids 1). C'est discutable — <code>&gt; 0</code> serait aussi défendable si on veut que vider 1 jeton soit valide.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Que se passe-t-il si on ajoute un arc normal et un arc zéro entre les mêmes sommets ?</div>
+  <div class="qa-a">Le code l'interdit. <code>addEdge_0</code> vérifie <code>alreadyHasEdgeTo(B)</code> et refuse s'il y a un arc. <code>addEdge</code> vérifie <code>alreadyHasEdgeSpecTo(B)</code> et refuse s'il y a un arc spécial. Sémantiquement, arc zéro (place vide) + arc normal (place avec jetons) = contradiction.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Pourquoi selfDestruct() dans Edge plutôt que la suppression dans Network ?</div>
+  <div class="qa-a"><strong>Responsabilité :</strong> l'arc sait comment se détacher de ses sommets (il connaît input et output). Network gère la liste globale. C'est une séparation des préoccupations. Cependant, <code>selfDestruct()</code> a un bug : il modifie la liste pendant l'itération (peut sauter des éléments).</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Pourquoi pas d'exceptions ? Pourquoi des assert ?</div>
+  <div class="qa-a">Les <code>assert</code> vérifient des <strong>préconditions</strong> (contrat de programmation). Ils sont faits pour détecter les bugs du développeur, pas les erreurs de l'utilisateur. En production, il faudrait des <code>IllegalArgumentException</code>. Pour les erreurs métier (arc existant), on utilise <code>System.err</code> — idéalement il faudrait lever une exception ou retourner un Optional.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Expliquez la démarche de test.</div>
+  <div class="qa-a">Tests organisés par fonctionnalité : manipulation de jetons (CAJ), création d'arcs (CA), arcs spéciaux (CAE, CAV), doublage (CAD, UT), activation (RD, RM). Chaque test suit le pattern : setup → action → vérification (AAA). <code>RunAllTests</code> agrège toutes les suites. On teste les cas nominaux ET les cas limites (négatifs, insuffisants, types incorrects).</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Vous utilisez instanceof dans Edge.modInput(). C'est pas contradictoire avec ce qu'on vous enseigne ?</div>
+  <div class="qa-a">Oui, c'est un point faible. Dans Edge.modInput(), on teste <code>if (this.input instanceof Place)</code> pour savoir si on peut retirer des jetons. L'alternative serait le double dispatch : définir une méthode <code>acceptModInput(Edge)</code> dans Vertex, overridée dans Place et Transition. Ou utiliser le pattern Visitor. Les sous-classes Edge_0 et Edge_drainer évitent ce problème car elles typent directement leurs attributs en Place et Transition.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">C'est quoi le marquage et comment il évolue ?</div>
+  <div class="qa-a">Le marquage = la distribution des jetons dans toutes les places à un instant donné. C'est l'état global du système. Il évolue quand on tire une transition : les jetons bougent selon les arcs. <code>updateTransitionFireable()</code> recalcule quelles transitions sont tirables dans le marquage courant.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Pourquoi un graphe biparti ?</div>
+  <div class="qa-a">C'est la définition formelle d'un réseau de Petri. Places et transitions sont des rôles distincts : les places stockent de l'information (jetons), les transitions transforment. Connecter deux places ou deux transitions n'aurait pas de sémantique définie. L'assertion <code>in.getClass() != out.getClass()</code> dans Edge garantit cette propriété structurelle.</div>
+</div>
+
+<div class="qa">
+  <div class="qa-q">Qu'est-ce que updateTransitionFireable() et pourquoi ne pas vérifier à la volée ?</div>
+  <div class="qa-a">C'est une mise à jour <strong>explicite</strong> de l'ensemble des transitions tirables. On pourrait vérifier à la volée (calculer isFireable au moment du tir), mais la liste pré-calculée permet de consulter l'état du réseau (quelles transitions sont disponibles) sans recalcul. C'est un compromis : mémoire vs calcul.</div>
+</div>
+
+</section>
+
+</main>
+
+<script>
+  // ─── SEARCH ───
+  const searchInput = document.getElementById('search');
+  const sections = document.querySelectorAll('section');
+
+  function clearHighlights() {
+    document.querySelectorAll('mark').forEach(m => {
+      const parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+  }
+
+  function highlightText(node, regex) {
+    if (node.nodeType === 3) {
+      const match = node.textContent.match(regex);
+      if (match) {
+        const span = document.createElement('mark');
+        const parts = node.textContent.split(regex);
+        const frag = document.createDocumentFragment();
+        parts.forEach((part, i) => {
+          frag.appendChild(document.createTextNode(part));
+          if (i < parts.length - 1) {
+            const m = document.createElement('mark');
+            m.textContent = match[i] || match[0];
+            frag.appendChild(m);
+          }
+        });
+        node.parentNode.replaceChild(frag, node);
+      }
+    } else if (node.nodeType === 1 && !['SCRIPT','STYLE','PRE','CODE','MARK','SVG'].includes(node.tagName)) {
+      Array.from(node.childNodes).forEach(c => highlightText(c, regex));
+    }
+  }
+
+  searchInput.addEventListener('input', () => {
+    clearHighlights();
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      sections.forEach(s => s.classList.remove('hidden'));
+      return;
+    }
+    const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    sections.forEach(s => {
+      const text = s.textContent.toLowerCase();
+      if (text.includes(q)) {
+        s.classList.remove('hidden');
+        highlightText(s, regex);
+      } else {
+        s.classList.add('hidden');
+      }
+    });
+  });
+
+  // Ctrl+K shortcut
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+    if (e.key === 'Escape') {
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      searchInput.blur();
+    }
+  });
+</script>
+</body>
+</html>
